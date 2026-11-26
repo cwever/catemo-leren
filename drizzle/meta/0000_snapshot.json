@@ -1,0 +1,235 @@
+{
+  "id": "05279824-3922-4310-ab55-0a86a0365116",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "leren.badge_toegekend": {
+      "name": "badge_toegekend",
+      "schema": "leren",
+      "columns": {
+        "sub": {
+          "name": "sub",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "badge": {
+          "name": "badge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "toegekend_op": {
+          "name": "toegekend_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "badge_toegekend_uniek": {
+          "name": "badge_toegekend_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sub",
+            "badge"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "leren.deelnemer": {
+      "name": "deelnemer",
+      "schema": "leren",
+      "columns": {
+        "sub": {
+          "name": "sub",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "herinneringen_opt_in": {
+          "name": "herinneringen_opt_in",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "leren.punten_boeking": {
+      "name": "punten_boeking",
+      "schema": "leren",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "punten_boeking_id_seq",
+            "schema": "leren",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "sub": {
+          "name": "sub",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regel": {
+          "name": "regel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sleutel": {
+          "name": "sleutel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punten": {
+          "name": "punten",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "geboekt_op": {
+          "name": "geboekt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "punten_boeking_uniek": {
+          "name": "punten_boeking_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sub",
+            "regel",
+            "sleutel"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "punten_boeking_punten_positief": {
+          "name": "punten_boeking_punten_positief",
+          "value": "\"punten\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "leren.stap_voltooid": {
+      "name": "stap_voltooid",
+      "schema": "leren",
+      "columns": {
+        "sub": {
+          "name": "sub",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "module": {
+          "name": "module",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stap": {
+          "name": "stap",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "voltooid_op": {
+          "name": "voltooid_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "bron": {
+          "name": "bron",
+          "type": "bron",
+          "typeSchema": "leren",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stap_voltooid_uniek": {
+          "name": "stap_voltooid_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sub",
+            "module",
+            "stap"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "leren.bron": {
+      "name": "bron",
+      "schema": "leren",
+      "values": [
+        "leeromgeving",
+        "catemo"
+      ]
+    }
+  },
+  "schemas": {
+    "leren": "leren"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
