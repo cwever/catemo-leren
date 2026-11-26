@@ -36,8 +36,12 @@ export function isoWeek(datum: Date): string {
 
 const WEEK_RE = /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/;
 
-function dagSleutel(d: Date): string {
-  return d.toISOString().slice(0, 10);
+// Het plafond geldt per kalenderdag in Nederland, niet per UTC-dag: anders zijn rond middernacht
+// binnen enkele minuten twee volle plafonds te halen op wat voor de gebruiker één avond is.
+const NL_DAG = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" });
+
+export function dagSleutel(d: Date): string {
+  return NL_DAG.format(d);
 }
 
 export interface Planning {

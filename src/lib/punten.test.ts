@@ -72,7 +72,7 @@ describe("planBoekingen", () => {
   });
 
   it("telt boekingen van gisteren niet mee voor het plafond van vandaag", () => {
-    const gisteren: BestaandeBoeking[] = [{ regel: "stap", sleutel: "x", punten: DAGPLAFOND, geboektOp: new Date("2026-11-25T23:00:00Z") }];
+    const gisteren: BestaandeBoeking[] = [{ regel: "stap", sleutel: "x", punten: DAGPLAFOND, geboektOp: new Date("2026-11-25T22:00:00Z") }]; // 23:00 in Amsterdam, nog de 25e
     expect(planBoekingen([mijlpaal("a", 10)], gisteren, NU).invoegen).toHaveLength(1);
   });
 
@@ -130,5 +130,23 @@ describe("boek", () => {
     await boek(store, "u1", [mijlpaal("a", 60)], NU);
     await boek(store, "u1", [mijlpaal("b", 60)], NU);
     expect(rijen.map((r) => r.sleutel)).toEqual(["a"]);
+  });
+});
+
+describe("dagplafond per Nederlandse kalenderdag", () => {
+  it("23:59 en 00:01 Amsterdamse tijd zijn twee dagen", () => {
+    // Winter: UTC+1. 22:59Z = 23:59 in Amsterdam, 23:01Z = 00:01 de volgende dag.
+    const gisteren = new Date("2026-01-10T22:59:00Z");
+    const nu = new Date("2026-01-10T23:01:00Z");
+    const bestaand: BestaandeBoeking[] = [{ regel: "stap", sleutel: "x", punten: DAGPLAFOND, geboektOp: gisteren }];
+    expect(planBoekingen([mijlpaal("a", 10)], bestaand, nu).invoegen).toHaveLength(1);
+  });
+
+  it("dezelfde Amsterdamse dag telt mee, ook als de UTC-datum verschilt", () => {
+    // 23:30Z op de 10e en 00:30Z op de 11e vallen allebei op de 11e in Amsterdam.
+    const eerder = new Date("2026-01-10T23:30:00Z");
+    const nu = new Date("2026-01-11T00:30:00Z");
+    const bestaand: BestaandeBoeking[] = [{ regel: "stap", sleutel: "x", punten: DAGPLAFOND, geboektOp: eerder }];
+    expect(planBoekingen([mijlpaal("a", 10)], bestaand, nu).invoegen).toEqual([]);
   });
 });

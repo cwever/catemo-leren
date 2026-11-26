@@ -21,13 +21,14 @@ beforeAll(async () => {
   otherPrivateKey = (await sleutelPaar()).privateKey as CryptoKey;
 });
 
-function token(opts: { issuer?: string; exp?: string | number; sub?: string | null; key?: CryptoKey } = {}) {
+function token(opts: { issuer?: string; exp?: string | number; sub?: string | null; key?: CryptoKey; aud?: string } = {}) {
   let jwt = new SignJWT({ email: "iemand@example.test", name: "Voorbeeld Persoon", role: "admin" })
     .setProtectedHeader({ alg: "EdDSA", kid: "k1" })
     .setIssuer(opts.issuer ?? ISSUER)
     .setIssuedAt()
     .setExpirationTime(opts.exp ?? "1h");
   if (opts.sub !== null) jwt = jwt.setSubject(opts.sub ?? "gebruiker-1");
+  if (opts.aud) jwt = jwt.setAudience(opts.aud);
   return jwt.sign(opts.key ?? privateKey);
 }
 
@@ -65,9 +66,19 @@ describe("verifyToken", () => {
     await expect(verifyToken(await token({ key: otherPrivateKey }), { keys, env: ENV })).rejects.toThrow(AuthError);
   });
 
-  it("weigert een audience die niet klopt als LEREN_JWT_AUDIENCE gezet is", async () => {
+  it("weigert een andere audience als LEREN_JWT_AUDIENCE gezet is", async () => {
+    const env = { ...ENV, LEREN_JWT_AUDIENCE: "leren" };
+    await expect(verifyToken(await token({ aud: "anders" }), { keys, env })).rejects.toThrow(AuthError);
+  });
+
+  it("weigert een token zonder audience als LEREN_JWT_AUDIENCE gezet is", async () => {
     const env = { ...ENV, LEREN_JWT_AUDIENCE: "leren" };
     await expect(verifyToken(await token(), { keys, env })).rejects.toThrow(AuthError);
+  });
+
+  it("accepteert de juiste audience", async () => {
+    const env = { ...ENV, LEREN_JWT_AUDIENCE: "leren" };
+    await expect(verifyToken(await token({ aud: "leren" }), { keys, env })).resolves.toEqual({ sub: "gebruiker-1" });
   });
 
   it("zet de foutmelding niet op de claimwaarden", async () => {
