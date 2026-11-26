@@ -68,6 +68,8 @@ export function planBoekingen(
     if (m.status !== "completed") continue;
     if (!Number.isInteger(m.punten) || m.punten <= 0) continue;
     if (!m.regel || !m.sleutel) continue;
+    // Groter dan het dagplafond past nooit: een fout in de regeldefinitie, niet iets om stil over te slaan.
+    if (m.punten > DAGPLAFOND) throw new Error(`mijlpaal ${m.regel} is groter dan het dagplafond`);
     if (m.regel === REGEL_ACTIEVE_WEEK && !WEEK_RE.test(m.sleutel)) continue;
     const sleutel = `${m.regel}\u0000${m.sleutel}`;
     if (gezien.has(sleutel)) continue;

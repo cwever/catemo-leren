@@ -29,7 +29,14 @@ const VERBODEN: [string, RegExp][] = [
   ["credit", /credit/i],
   ['schema "v21"', /["'`]v21["'`]/i],
   ["schema v21.", /\bv21\./i],
+  ["metering", /metering/i],
 ];
+
+const IMPORT_RE = /(?:import|export)[^"'`;]*?from\s*["'`]([^"'`]+)["'`]|import\s*\(\s*["'`]([^"'`]+)["'`]|require\s*\(\s*["'`]([^"'`]+)["'`]/g;
+
+function importPaden(tekst: string): string[] {
+  return [...tekst.matchAll(IMPORT_RE)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
+}
 
 describe("vangrails", () => {
   it("scant een zinvolle set bestanden", () => {
@@ -39,6 +46,17 @@ describe("vangrails", () => {
   it.each(VERBODEN)("geen verwijzing naar %s in leren/src en leren/drizzle", (_naam, re) => {
     const treffers = scan.filter((p) => re.test(readFileSync(p, "utf8"))).map((p) => relative(lerenRoot, p));
     expect(treffers).toEqual([]);
+  });
+
+  it("importeert niets met metering of v21 in het pad", () => {
+    const code = scan.filter((p) => /\.(ts|tsx|mts|js|mjs)$/.test(p));
+    const paden = code.flatMap((p) => importPaden(readFileSync(p, "utf8")).map((imp) => ({ bestand: relative(lerenRoot, p), imp })));
+    expect(paden.length).toBeGreaterThan(10);
+    expect(paden.filter((r) => /metering|v21/i.test(r.imp))).toEqual([]);
+  });
+
+  it("de importcontrole herkent een verboden pad", () => {
+    expect(importPaden('import { boek } from "../../app/v21/metering";')).toEqual(["../../app/v21/metering"]);
   });
 
   it("geen kolom met e-mail of naam in het schema", () => {

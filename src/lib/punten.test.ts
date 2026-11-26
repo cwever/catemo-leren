@@ -150,3 +150,13 @@ describe("dagplafond per Nederlandse kalenderdag", () => {
     expect(planBoekingen([mijlpaal("a", 10)], bestaand, nu).invoegen).toEqual([]);
   });
 });
+
+describe("mijlpaal groter dan het dagplafond", () => {
+  it("is een fout in de regeldefinitie, geen stille overslag", () => {
+    expect(() => planBoekingen([mijlpaal("te-groot", DAGPLAFOND + 1)], [], NU)).toThrow(/dagplafond/);
+  });
+
+  it("precies het plafond mag wel", () => {
+    expect(planBoekingen([mijlpaal("vol", DAGPLAFOND)], [], NU).invoegen).toHaveLength(1);
+  });
+});

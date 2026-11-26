@@ -21,9 +21,9 @@ See `.env.example`. Never put a password in an env file; keep database passwords
 |---|---|
 | `LEREN_AAN` | Must be `1` for the app to respond. Anything else gives 404. |
 | `LEREN_DATABASE_URL` | Passwordless Postgres URL for the `leren` schema role. |
-| `LEREN_JWKS_URL` | JWKS endpoint of the auth service. Required: the app fails closed without it. |
+| `LEREN_JWKS_URL` | JWKS endpoint of the auth service. Required, and must be `https:` unless the host is localhost. |
 | `LEREN_JWT_ISSUER` | Expected token issuer. Required: the app fails closed without it. |
-| `LEREN_JWT_AUDIENCE` | Optional expected audience. |
+| `LEREN_JWT_AUDIENCE` | Expected token audience (auth-v21 uses its own base URL). Required: the app fails closed without it. |
 | `NEXT_PUBLIC_AUTH_URL` | Base URL of the auth service, used by the browser to fetch the token. |
 | `NEXT_PUBLIC_CATEMO_URL` | Link target for "Open Catemo". |
 | `NEXT_PUBLIC_CATEMO_API_URL` | Base URL of the Catemo API for the step check. |
