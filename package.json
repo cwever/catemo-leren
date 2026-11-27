@@ -2,6 +2,7 @@
   "name": "catemo-leren",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Leeromgeving met punten en badges (skelet, standaard uit)",
   "scripts": {
     "dev": "next dev",

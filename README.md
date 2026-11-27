@@ -53,4 +53,4 @@ Tests need no database and no network.
 
 ## Licence
 
-To be decided by the owner. No licence file is included yet.
+Apache-2.0, see `LICENSE`. Decided by the owner on 2026-11-27. The code lives in this subfolder and is published as a separate public repository through a mirror (`git subtree split`); that mirror does not exist yet.
